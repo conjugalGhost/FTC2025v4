@@ -23,7 +23,7 @@ public abstract class AutonBase extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         drive   = new Drive(hardwareMap);
-        imu     = new IMU(hardwareMap, "Caracal"); // change to "Caracal" for that robot (make changes in Logger as well)
+        imu     = new IMU(hardwareMap);
         shooter = new Shooter(hardwareMap);
         feeder  = new Feeder(hardwareMap);
 

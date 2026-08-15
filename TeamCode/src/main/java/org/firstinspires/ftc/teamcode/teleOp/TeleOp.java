@@ -31,7 +31,7 @@ public class TeleOp extends OpMode {
         shooter = new Shooter(hardwareMap);
         feeder = new Feeder(hardwareMap);
         try {
-            imu = new IMU(hardwareMap, "Caracal");
+            imu = new IMU(hardwareMap);
         } catch (Exception e) {
             imu = null;
         }

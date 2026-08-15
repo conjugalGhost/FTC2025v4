@@ -8,24 +8,13 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 public class IMU {
     private final com.qualcomm.robotcore.hardware.IMU imu;
 
-    public IMU(HardwareMap hardwareMap, String robotName) {
+    public IMU(HardwareMap hardwareMap) {
         // Get the IMU from the hardware map (BHI260AP inside Control Hub)
         imu = hardwareMap.get(com.qualcomm.robotcore.hardware.IMU.class, "imu");
 
-        // Decide orientation based on robot name
-        RevHubOrientationOnRobot.LogoFacingDirection logoDirection;
+        // Caracal Orientation: USB LEFT, Logo UP
+        RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.UP;
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.LEFT;
-
-        if (robotName.equalsIgnoreCase("Bobcat")) {
-            // Bobcat: USB LEFT, Logo DOWN
-            logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.DOWN;
-        } else if (robotName.equalsIgnoreCase("Caracal")) {
-            // Caracal: USB LEFT, Logo UP
-            logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.UP;
-        } else {
-            // Default fallback
-            logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.UP;
-        }
 
         RevHubOrientationOnRobot orientationOnRobot =
                 new RevHubOrientationOnRobot(logoDirection, usbDirection);

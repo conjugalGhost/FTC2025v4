@@ -12,9 +12,9 @@ public class Drive {
 
     // --- Trim Factors to balance motor performance ---
     // Decrease these (e.g., 0.95) for motors that are "too fast"
-    private double trimFL = 1.0;
-    private double trimFR = 1.0;
-    private double trimBL = 1.0;
+    private double trimFL = 0.993;
+    private double trimFR = 0.984;
+    private double trimBL = 0.972;
     private double trimBR = 1.0; // backRight is reported slow, others might need reduction
 
     public Drive(HardwareMap hardwareMap) {
