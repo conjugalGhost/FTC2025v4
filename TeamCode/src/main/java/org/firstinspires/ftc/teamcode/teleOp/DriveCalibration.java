@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.teleOp;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -12,7 +13,8 @@ import org.firstinspires.ftc.teamcode.SubSystem.Drive;
  * Spin all motors at 1.0 power and measure their actual velocity.
  * It will then calculate the suggested Trim Factors to make them match.
  */
-@TeleOp(name = "Drive Calibration", group = "Diagnostics")
+@Disabled
+@TeleOp(name = "Utility: Drive Calibration", group = "Utility")
 public class DriveCalibration extends LinearOpMode {
 
     @Override
@@ -29,6 +31,9 @@ public class DriveCalibration extends LinearOpMode {
 
         if (isStopRequested()) return;
 
+        // Reset trim to 1.0 so we measure raw hardware motor speeds
+        drive.setTrim(1.000, 1.000, 1.00, 1.000);
+
         // Run at full power
         drive.setDrivePower(1.0);
         
@@ -41,10 +46,10 @@ public class DriveCalibration extends LinearOpMode {
 
         // Sample for 2 seconds
         while (opModeIsActive() && timer.seconds() < 2.0) {
-            flVel += drive.getFrontLeft().getVelocity();
-            frVel += drive.getFrontRight().getVelocity();
-            blVel += drive.getBackLeft().getVelocity();
-            brVel += drive.getBackRight().getVelocity();
+            flVel += (drive.getFrontLeft() != null) ? Math.abs(drive.getFrontLeft().getVelocity()) : 0;
+            frVel += (drive.getFrontRight() != null) ? Math.abs(drive.getFrontRight().getVelocity()) : 0;
+            blVel += (drive.getBackLeft() != null) ? Math.abs(drive.getBackLeft().getVelocity()) : 0;
+            brVel += (drive.getBackRight() != null) ? Math.abs(drive.getBackRight().getVelocity()) : 0;
             samples++;
             
             telemetry.addData("Status", "Sampling... %.1f s", 2.0 - timer.seconds());

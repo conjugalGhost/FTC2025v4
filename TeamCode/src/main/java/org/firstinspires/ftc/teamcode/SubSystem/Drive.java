@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.SubSystem;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -12,29 +13,56 @@ public class Drive {
 
     // --- Trim Factors to balance motor performance ---
     // Decrease these (e.g., 0.95) for motors that are "too fast"
-    private double trimFL = 0.993;
-    private double trimFR = 0.984;
-    private double trimBL = 0.972;
-    private double trimBR = 1.0; // backRight is reported slow, others might need reduction
+    private double trimFL = 0.990;
+    private double trimFR = 0.975;
+    private double trimBL = 0.975;
+    private double trimBR = 1.000; // backRight is reported slow, others might need reduction
+
+    // --- Speed Percentage / Limit ---
+    // Enter a percentage value from 0 to 100 (e.g., 100 = full speed, 50 = half speed, 0 = stopped)
+    private double driveSpeedPercentage = 100.0;
+
+    private DcMotorEx getMotor(HardwareMap hardwareMap, String... names) {
+        for (String name : names) {
+            try {
+                DcMotor m = hardwareMap.get(DcMotor.class, name);
+                if (m instanceof DcMotorEx) return (DcMotorEx) m;
+            } catch (Exception ignored) {}
+            try {
+                DcMotorEx motor = hardwareMap.get(DcMotorEx.class, name);
+                if (motor != null) return motor;
+            } catch (Exception ignored) {}
+        }
+        return null;
+    }
 
     public Drive(HardwareMap hardwareMap) {
-        try {
-            frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
-            frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
-            backLeft = hardwareMap.get(DcMotorEx.class, "backLeft");
-            backRight = hardwareMap.get(DcMotorEx.class, "backRight");
-
-            // Specifically flipping front motors to match the back motors
+        frontLeft = getMotor(hardwareMap, "frontLeft", "front_left", "fl", "FL", "leftFront");
+        if (frontLeft != null) {
             frontLeft.setDirection(DcMotorEx.Direction.FORWARD);
-            backLeft.setDirection(DcMotorEx.Direction.REVERSE);
-            frontRight.setDirection(DcMotorEx.Direction.REVERSE);
-            backRight.setDirection(DcMotorEx.Direction.FORWARD);
+            frontLeft.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+            frontLeft.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        }
 
-            // Ensure motors are in a mode that responds to setPower() immediately
-            setRunModeAll(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
-            setZeroPowerBehaviorAll(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        } catch (Exception e) {
-            // Handle missing motors gracefully
+        frontRight = getMotor(hardwareMap, "frontRight", "front_right", "fr", "FR", "rightFront");
+        if (frontRight != null) {
+            frontRight.setDirection(DcMotorEx.Direction.FORWARD);
+            frontRight.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+            frontRight.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        }
+
+        backLeft = getMotor(hardwareMap, "backLeft", "back_left", "bl", "BL", "leftBack");
+        if (backLeft != null) {
+            backLeft.setDirection(DcMotorEx.Direction.FORWARD);
+            backLeft.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+            backLeft.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        }
+
+        backRight = getMotor(hardwareMap, "backRight", "back_right", "br", "BR", "rightBack");
+        if (backRight != null) {
+            backRight.setDirection(DcMotorEx.Direction.REVERSE);
+            backRight.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+            backRight.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
         }
     }
 
@@ -43,6 +71,10 @@ public class Drive {
         this.trimFR = fr;
         this.trimBL = bl;
         this.trimBR = br;
+    }
+
+    public void setDriveSpeedPercentage(double percentage) {
+        this.driveSpeedPercentage = percentage;
     }
 
     public void setZeroPowerBehaviorAll(DcMotorEx.ZeroPowerBehavior behavior) {
@@ -55,10 +87,11 @@ public class Drive {
     // --- Core helpers with Trim applied ---
 
     public void setMotorPowers(double flP, double frP, double blP, double brP) {
-        if (frontLeft != null)  frontLeft.setPower(flP * trimFL);
-        if (frontRight != null) frontRight.setPower(frP * trimFR);
-        if (backLeft != null)   backLeft.setPower(blP * trimBL);
-        if (backRight != null)  backRight.setPower(brP * trimBR);
+        double speedScale = Math.max(0.0, Math.min(100.0, driveSpeedPercentage)) / 100.0;
+        if (frontLeft != null)  frontLeft.setPower(flP * trimFL * speedScale);
+        if (frontRight != null) frontRight.setPower(frP * trimFR * speedScale);
+        if (backLeft != null)   backLeft.setPower(blP * trimBL * speedScale);
+        if (backRight != null)  backRight.setPower(brP * trimBR * speedScale);
     }
 
     public void setDrivePower(double power) {
