@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.teleOp;
 
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import org.firstinspires.ftc.teamcode.SubSystem.Drive;
 import org.firstinspires.ftc.teamcode.SubSystem.Feeder;
@@ -11,28 +14,61 @@ import org.firstinspires.ftc.teamcode.SubSystem.Shooter;
  */
 public class RobotControls {
 
+    private static boolean isFieldCentric = true;
+    private static boolean previousToggleState = false;
+
+    public static boolean isFieldCentric() {
+        return isFieldCentric;
+    }
+
     public static void handleControls(Gamepad gamepad1, Gamepad gamepad2, 
-                                      Drive drive, Shooter shooter, 
+                                      Follower follower, Drive drive, Shooter shooter, 
                                       Feeder feeder, Pickup pickup) {
         // --- Drive control (Gamepad 1) ---
         double driveScale = GamepadMappings.isSlowModeActive(gamepad1) 
                 ? TeleOpConfig.driveSlowModeScale 
                 : TeleOpConfig.driveSpeedScale;
 
-        double y  = GamepadMappings.getDriveForward(gamepad1) * driveScale;
-        double x  = GamepadMappings.getDriveStrafe(gamepad1) * driveScale;  
-        double rx = GamepadMappings.getDriveRotate(gamepad1) * driveScale; 
+        double forward = GamepadMappings.getDriveForward(gamepad1) * driveScale;
+        double strafe  = GamepadMappings.getDriveStrafe(gamepad1) * driveScale;  
+        double turn    = GamepadMappings.getDriveRotate(gamepad1) * driveScale; 
 
-        double frontLeftPower  = y + x + rx;
-        double backLeftPower   = y - x + rx;
-        double frontRightPower = y - x - rx;
-        double backRightPower  = y + x - rx;
+        // Master toggle check: if usePedroPathing is TRUE, use Pedro Pathing
+        if (TeleOpConfig.usePedroPathing && follower != null) {
+            boolean currentToggleState = GamepadMappings.isFieldCentricTogglePressed(gamepad1);
+            if (currentToggleState && !previousToggleState) {
+                isFieldCentric = !isFieldCentric; // Toggle Field-Centric ON/OFF at runtime
+            }
+            previousToggleState = currentToggleState;
 
-        double max = Math.max(1.0, Math.max(Math.abs(frontLeftPower),
-                Math.max(Math.abs(backLeftPower),
-                        Math.max(Math.abs(frontRightPower), Math.abs(backRightPower)))));
+            follower.localizer.update();
 
-        if (drive != null && drive.getFrontLeft() != null) {
+            // Re-zero field-centric heading when reset button is pressed
+            if (GamepadMappings.isResetIMUPressed(gamepad1)) {
+                follower.setPose(Pose.zero());
+            }
+
+            double driveForward = forward;
+            double driveStrafe  = strafe;
+
+            if (isFieldCentric) {
+                double heading = follower.localizer.pose().heading();
+                driveForward = forward * Math.cos(-heading) - strafe * Math.sin(-heading);
+                driveStrafe  = forward * Math.sin(-heading) + strafe * Math.cos(-heading);
+            }
+
+            follower.drivetrain.drive(new DrivePowers(driveForward, driveStrafe, turn), false);
+        } else if (drive != null && drive.getFrontLeft() != null) {
+            // === ORIGINAL DIRECT DRIVE CODE (Completely Bypasses Pedro Pathing) ===
+            double frontLeftPower  = forward + strafe + turn;
+            double backLeftPower   = forward - strafe + turn;
+            double frontRightPower = forward - strafe - turn;
+            double backRightPower  = forward + strafe - turn;
+
+            double max = Math.max(1.0, Math.max(Math.abs(frontLeftPower),
+                    Math.max(Math.abs(backLeftPower),
+                            Math.max(Math.abs(frontRightPower), Math.abs(backRightPower)))));
+
             drive.setMotorPowers(frontLeftPower / max, frontRightPower / max, 
                                  backLeftPower / max, backRightPower / max);
         }

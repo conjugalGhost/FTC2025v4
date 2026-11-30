@@ -7,6 +7,13 @@ package org.firstinspires.ftc.teamcode.teleOp;
 public class TeleOpConfig {
 
     // =========================================================================
+    //                    PEDRO PATHING MASTER CODE TOGGLE
+    // =========================================================================
+    // Set to true to enable Pedro Pathing. Set to false to completely bypass Pedro
+    // Pathing and run your original drive code directly.
+    public static boolean usePedroPathing        = true;
+
+    // =========================================================================
     //                    DRIVE MOTOR TRIMS & SPEED TUNING
     // =========================================================================
     public static double driveTrimFL             = .821;  // Front-Left motor trim

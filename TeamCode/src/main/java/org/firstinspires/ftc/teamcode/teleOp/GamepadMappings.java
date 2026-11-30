@@ -15,6 +15,8 @@ public class GamepadMappings {
     public static double getDriveStrafe(Gamepad gamepad1)    { return gamepad1.left_stick_x; }
     public static double getDriveRotate(Gamepad gamepad1)    { return gamepad1.right_stick_x; }
     public static boolean isSlowModeActive(Gamepad gamepad1) { return gamepad1.left_bumper || gamepad1.right_bumper; }
+    public static boolean isFieldCentricTogglePressed(Gamepad gamepad1) { return gamepad1.dpad_up || gamepad1.options || gamepad1.back; }
+    public static boolean isResetIMUPressed(Gamepad gamepad1) { return gamepad1.dpad_down; }
 
     // =========================================================================
     //                    OPERATOR CONTROLS (GAMEPAD 2)
